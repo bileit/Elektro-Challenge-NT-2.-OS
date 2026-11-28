@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elektro-Challenge</title>
+<style>
+:root{--bg:#0d1020;--bg2:#1b1040;--card:#171b33;--tx:#f1f3ff;--mu:#9aa3c7;--ac:#00e5ff;--ac2:#b14cff;--pos:#ff4d6d;--neg:#3ea6ff;--ok:#2be28a;--bd:#2c3360;--in:#0f1329;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef1ff;--bg2:#f6e9ff;--card:#fff;--tx:#1b1f3b;--mu:#5d6590;--ac:#0077ff;--ac2:#8a2be2;--pos:#e0264a;--neg:#1c7ce0;--ok:#12a45c;--bd:#d6dbf5;--in:#f3f5ff;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);background:linear-gradient(160deg,var(--bg),var(--bg2)) fixed;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:780px;margin:0 auto;padding:14px}
+h1{font-size:2rem;margin:.2em 0;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.25rem;margin:.2em 0 .3em}
+.sub{color:var(--mu);margin:.2em 0}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px 14px;margin:8px 0;box-shadow:0 4px 20px #0005}
+.bar{height:12px;border-radius:8px;background:var(--in);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .5s}
+section{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:16px 0;box-shadow:0 6px 24px #0004}
+.lv{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.08em;color:#fff;background:linear-gradient(90deg,var(--ac2),var(--ac));padding:3px 10px;border-radius:20px}
+.btn{font:inherit;font-weight:600;border:2px solid var(--bd);background:var(--in);color:var(--tx);border-radius:12px;padding:8px 14px;cursor:pointer;margin:3px;transition:transform .1s,border-color .2s}
+.btn:hover{border-color:var(--ac);transform:translateY(-2px)}
+.go{background:linear-gradient(90deg,var(--ac2),var(--ac));border:0;color:#fff}
+.lab{position:relative;height:120px;background:var(--in);border-radius:14px;overflow:hidden;margin:10px 0}
+.ball{position:absolute;top:25px;width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:#fff;transition:left .8s cubic-bezier(.3,1.5,.5,1)}
+.ball.p{background:var(--pos);box-shadow:0 0 24px var(--pos)}.ball.n{background:var(--neg);box-shadow:0 0 24px var(--neg)}
+canvas{width:100%;height:auto;background:var(--in);border-radius:14px;display:block}
+label{display:block;margin-top:8px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input[type=number],select{font:inherit;padding:7px;border-radius:10px;border:2px solid var(--bd);background:var(--in);color:var(--tx)}
+input[type=number]{width:100px}
+.formel{font-size:1.2rem;text-align:center;background:var(--in);border-radius:12px;padding:8px;margin-top:8px}
+.fb{font-weight:700;min-height:1.5em}.good{color:var(--ok)}.bad{color:var(--pos)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.q{margin:14px 0;padding-bottom:10px;border-bottom:1px dashed var(--bd)}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ Elektro-Challenge</h1>
+<p class="sub">Sammle Punkte, steig im Rang auf und werde zum Elektro-Genie!</p>
+<div class="hud"><b id="rank">✨ Funke</b> · <span id="pt">0</span> Punkte · 🔥 Serie: <span id="st">0</span>
+<div class="bar"><i id="xp"></i></div><div class="sub" id="nx"></div></div>
+
+<section>
+<span class="lv">LEVEL 1</span><h2>Ladung: Plus oder Minus?</h2>
+<p class="sub">Es gibt + und − Ladungen. Gleiche stossen sich ab, verschiedene ziehen sich an.</p>
+<div class="lab"><div class="ball p" id="A">+</div><div class="ball p" id="B">+</div></div>
+<b>Was passiert?</b><br>
+<button class="btn" onclick="ans1(false)">→ ← Anziehen</button>
+<button class="btn" onclick="ans1(true)">← → Abstossen</button>
+<button class="btn go" onclick="new1()">Weiter</button>
+<div class="fb" id="fb1"></div>
+<div id="q1" style="margin-top:10px"></div>
+</section>
+
+<section>
+<span class="lv">LEVEL 2</span><h2>Stromkreis-Labor</h2>
+<p class="sub">Spannung U (Volt) schiebt an, Widerstand R (Ohm) bremst. Ergebnis: Stromstärke I (Ampere) = U ÷ R.</p>
+<canvas id="cv" width="500" height="250"></canvas>
+<label>🔋 Spannung U: <span id="uv">6</span> V</label>
+<input type="range" id="U" min="1" max="12" value="6">
+<label>🚧 Widerstand R: <span id="rv">6</span> Ω</label>
+<input type="range" id="R" min="1" max="20" value="6">
+<div class="formel">I = U ÷ R = <b id="iv"></b> A</div>
+<h2 style="margin-top:14px">🎯 Missionen</h2>
+<div id="missions"></div>
+</section>
+
+<section>
+<span class="lv">LEVEL 3</span><h2>Rechen-Arena</h2>
+<p class="sub">I = U ÷ R · R = U ÷ I · U = R × I</p>
+<div class="row">Schwierigkeit: <select id="dif" onchange="new3()"><option value="0">Leicht</option><option value="1">Mittel</option><option value="2">Schwer</option></select></div>
+<div id="task" style="font-size:1.15rem;font-weight:700"></div>
+<div class="row"><input type="number" id="inp" step="any"><span id="unit"></span>
+<button class="btn go" onclick="chk3()">Prüfen</button><button class="btn" onclick="new3()">Überspringen</button></div>
+<div class="fb" id="fb3"></div>
+</section>
+
+<section>
+<span class="lv">LEVEL 4</span><h2>Zuordnen</h2>
+<p class="sub">A) Das Wasserbild</p><div id="m1"></div>
+<button class="btn go" onclick="chk(m1d,'m1','f1')">Prüfen</button><div class="fb" id="f1"></div>
+<p class="sub" style="margin-top:14px">B) Einheiten-Profi: Zeichen und Umrechnen (die Reihenfolge ist gemischt!)</p><div id="m2"></div>
+<button class="btn go" onclick="chk(m2d,'m2','f2')">Prüfen</button><div class="fb" id="f2"></div>
+</section>
+
+<section>
+<span class="lv">LEVEL 5</span><h2>Boss-Quiz</h2>
+<div id="quiz"></div>
+</section>
+
+<section>
+<span class="lv">BONUS</span><h2>Detektiv-Fälle</h2>
+<div id="det"></div>
+</section>
+</main>
+
+<script>
+var pts=0,st=0,rk=[[0,'✨ Funke'],[10,'⚡ Blitz'],[25,'🔌 Stromer'],[45,'🚀 Elektro-Profi'],[70,'🧠 Genie'],[100,'👑 Legende']];
+function add(n){pts+=n;st++;ui()}function lose(){st=0;ui()}
+function ui(){var r=0;rk.forEach(function(x,i){if(pts>=x[0])r=i});
+ pt.textContent=pts;stk();rank.textContent=rk[r][1];
+ var nx=rk[r+1];xp.style.width=(nx?100*(pts-rk[r][0])/(nx[0]-rk[r][0]):100)+'%';
+ document.getElementById('nx').textContent=nx?'Noch '+(nx[0]-pts)+' Punkte bis «'+nx[1]+'»':'Höchster Rang erreicht!'}
+function stk(){document.getElementById('st').textContent=st}
+// Level 1
+var a1,b1,d1;
+function lay(g){var w=document.querySelector('.lab').clientWidth||400,m=w/2;A.style.left=(m-g/2-70)+'px';B.style.left=(m+g/2)+'px'}
+function new1(){a1=Math.random()<.5;b1=Math.random()<.5;d1=false;A.textContent=a1?'+':'−';B.textContent=b1?'+':'−';
+ A.className='ball '+(a1?'p':'n');B.className='ball '+(b1?'p':'n');lay(90);fb1.textContent='';fb1.className='fb'}
+function ans1(r){if(d1)return;d1=true;var ok=r===(a1===b1);lay(a1===b1?170:6);
+ fb1.textContent=ok?'✅ Richtig! (+1)':'❌ '+(a1===b1?'Gleiche Ladungen stossen sich ab.':'Verschiedene Ladungen ziehen sich an.');
+ fb1.className='fb '+(ok?'good':'bad');ok?add(1):lose()}
+new1();
+// Generische Helfer
+function mc(id,qs){var box=document.getElementById(id);qs.forEach(function(q,qi){var d=document.createElement('div');d.className='q';
+ d.innerHTML='<b>'+(qi+1)+'. '+q[0]+'</b><br>';var f=document.createElement('span');f.className='fb';
+ q[1].forEach(function(o,oi){var b=document.createElement('button');b.className='btn';b.textContent=o;
+  b.onclick=function(){if(f.textContent)return;var ok=oi===q[2];f.textContent=ok?' ✅ Richtig! (+1)':' ❌ Richtig wäre: '+q[1][q[2]];
+   f.className='fb '+(ok?'good':'bad');ok?add(1):lose()};d.appendChild(b)});d.appendChild(f);box.appendChild(d)})}
+function mt(id,rows,opts){var box=document.getElementById(id);rows.forEach(function(m,i){var d=document.createElement('div');d.className='row';
+ d.innerHTML='<b style="min-width:150px">'+m[0]+'</b><select id="'+id+i+'"><option>–</option>'+opts.map(function(o){return'<option>'+o+'</option>'}).join('')+'</select>';box.appendChild(d)})}
+var gotM={};
+function chk(rows,id,fid){var n=0;rows.forEach(function(m,i){if(document.getElementById(id+i).value===m[1])n++});var f=document.getElementById(fid);
+ var ok=n===rows.length;f.textContent=ok?'✅ Alles richtig!'+(gotM[id]?'':' (+4)'):'Erst '+n+' von '+rows.length+' richtig. Nochmals!';
+ f.className='fb '+(ok?'good':'bad');if(ok&&!gotM[id]){gotM[id]=1;add(4)}else if(!ok)lose()}
+mc('q1',[['Welche Ladung hat ein Elektron?',['Plus','Minus','Keine'],1],
+['Du reibst einen Ballon an den Haaren. Er klebt danach an der Wand, weil …',['er Ladung aufgenommen hat','er schwerer geworden ist','er warm ist'],0],
+['Die Einheit der Ladung heisst …',['Coulomb','Volt','Ohm'],0]]);
+// Level 2
+var cv=document.getElementById('cv'),c=cv.getContext('2d'),Us=document.getElementById('U'),Rs=document.getElementById('R');
+var x0=60,x1=440,y0=50,y1=200,W=x1-x0,H=y1-y0,P=2*(W+H);
+function pos(t){var d=((t%1)+1)%1*P;if(d<W)return[x0+d,y0];d-=W;if(d<H)return[x1,y0+d];d-=H;if(d<W)return[x1-d,y1];d-=W;return[x0,y1-d]}
+var es=[];for(var i=0;i<40;i++)es.push(i/40);
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function draw(){var U=+Us.value,R=+Rs.value,I=U/R;uv.textContent=U;rv.textContent=R;iv.textContent=I.toFixed(2).replace('.',',');
+ var tx=col('--tx'),mu=col('--mu');c.clearRect(0,0,500,250);c.strokeStyle=mu;c.lineWidth=4;c.strokeRect(x0,y0,W,H);
+ c.fillStyle=col('--in');c.fillRect(x0-22,100,44,60);c.fillStyle=tx;c.fillRect(x0-18,112,36,5);c.fillRect(x0-9,132,18,5);c.fillRect(x0-18,148,36,5);
+ c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('Batterie '+U+' V',x0+10,225);
+ var rw=10+R*1.6;c.fillStyle=col('--in');c.fillRect(x1-rw/2-4,80,rw+8,90);c.fillStyle='#ff9f1c';c.fillRect(x1-rw/2,85,rw,80);
+ c.fillStyle=tx;c.fillText('Widerstand '+R+' Ω',x1-20,225);
+ var b=Math.min(1,I/6),g=c.createRadialGradient(250,y0,2,250,y0,15+60*b);g.addColorStop(0,'rgba(255,230,90,'+(.15+.85*b)+')');g.addColorStop(1,'rgba(255,230,90,0)');
+ c.fillStyle=g;c.beginPath();c.arc(250,y0,15+60*b,0,7);c.fill();c.fillStyle='rgba(255,215,60,'+(.25+.75*b)+')';c.strokeStyle=tx;c.lineWidth=2;
+ c.beginPath();c.arc(250,y0,16,0,7);c.fill();c.stroke();c.fillStyle=col('--ac');
+ for(var i=0;i<es.length;i++){es[i]+=I*.0003;var p=pos(es[i]),j=0;if(Math.abs(p[0]-x1)<rw/2+4&&p[1]>85&&p[1]<165)j=(Math.random()-.5)*R*.9;
+  c.beginPath();c.arc(p[0]+j,p[1],5,0,7);c.fill()}requestAnimationFrame(draw)}
+draw();
+function near(a,b){return Math.abs(a-b)<.001}
+var ms=[['Stelle genau 2 A ein.',function(U,R){return near(U/R,2)}],
+['Lampe auf Maximum: mindestens 6 A.',function(U,R){return U/R>=6}],
+['Fast dunkel: weniger als 0,5 A.',function(U,R){return U/R<.5}],
+['Genau 1 A, aber mit mindestens 8 V.',function(U,R){return near(U/R,1)&&U>=8}],
+['Genau 3 A mit höchstens 9 V.',function(U,R){return near(U/R,3)&&U<=9}],
+['Stärkster Strom überhaupt: 12 A!',function(U,R){return near(U/R,12)}],
+['Halbiere die Stromstärke von 12 V/4 Ω (= 3 A): Stell 1,5 A ein, mit einem Widerstand von mindestens 6 Ω.',function(U,R){return near(U/R,1.5)&&R>=6}]];
+ms.forEach(function(m,i){var d=document.createElement('div');d.className='row';d.innerHTML='<span style="flex:1;min-width:200px">'+(i+1)+'. '+m[0]+'</span>';
+ var b=document.createElement('button');b.className='btn';b.textContent='Prüfen';var f=document.createElement('span');f.className='fb';
+ b.onclick=function(){if(f.dataset.ok)return;if(m[1](+Us.value,+Rs.value)){f.textContent='✅ Geschafft! (+3)';f.className='fb good';f.dataset.ok=1;add(3)}else{f.textContent='❌ Noch nicht';f.className='fb bad';lose()}};
+ d.appendChild(b);d.appendChild(f);missions.appendChild(d)});
+// Level 3
+var t3,ctx=['Ein Velolicht','Ein Handy-Ladegerät','Ein Gamecontroller','Eine Taschenlampe','Ein Mini-Ventilator','Ein Kopfhörer','Ein Heizdraht','Eine Lichterkette'];
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function new3(){var L=+dif.value,R,I;
+ if(L==0){R=rnd([2,3,4,5,6,10]);I=rnd([1,2,3,4,5])}
+ else if(L==1){R=rnd([10,20,25,40,50]);I=rnd([.2,.5,1,1.5,2])}
+ else{R=rnd([46,100,115,230,460]);I=rnd([.5,1,2,5]);if(R==230||R==115||R==46||R==460){I=rnd([.5,1,2])}}
+ var U=Math.round(R*I*100)/100,k=Math.floor(Math.random()*3),n=function(x){return String(x).replace('.',',')},s=rnd(ctx);
+ var q=[[s+' hat '+n(U)+' V Spannung und '+n(R)+' Ω Widerstand. Wie gross ist die Stromstärke?',I,'A'],
+ [s+' braucht bei '+n(U)+' V eine Stromstärke von '+n(I)+' A. Wie gross ist der Widerstand?',R,'Ω'],
+ [s+' hat '+n(R)+' Ω Widerstand und '+n(I)+' A Strom. Wie gross ist die Spannung?',U,'V']][k];
+ t3=q[1];task.textContent=q[0];unit.textContent=q[2];inp.value='';fb3.textContent='';fb3.className='fb'}
+function chk3(){if(inp.value==='')return;var v=+String(inp.value).replace(',','.'),ok=Math.abs(v-t3)<.005;
+ fb3.textContent=ok?'✅ Richtig! (+'+(2+(+dif.value))+')':'❌ Nicht ganz. Nochmals versuchen!';fb3.className='fb '+(ok?'good':'bad');
+ if(ok){add(2+(+dif.value));setTimeout(new3,900)}else lose()}
+new3();
+// Level 4
+var m1d=[['⚡ Ladung','Wassertröpfchen'],['🔋 Spannung','Druck der Pumpe'],['🌊 Stromstärke','Wassermenge pro Sekunde'],['🚧 Widerstand','Enges Rohr']];
+mt('m1',m1d,['Wassertröpfchen','Druck der Pumpe','Wassermenge pro Sekunde','Enges Rohr']);
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var m2d=shuf([['Zeichen Q','Coulomb (C)'],['Zeichen I','Ampere (A)'],['Zeichen R','Ohm (Ω)'],['Zeichen U','Volt (V)'],['2 A','2000 mA'],['3 kΩ','3000 Ω'],['500 mV','0,5 V'],['0,2 kV','200 V']]);
+mt('m2',m2d,shuf(['Volt (V)','Ampere (A)','Ohm (Ω)','Coulomb (C)','Watt (W)','2000 mA','3000 Ω','0,5 V','200 V','20 mA','3 Ω','5 V']));
+// Level 5
+mc('quiz',[['Zwei negative Ladungen …',['ziehen sich an','stossen sich ab','tun nichts'],1],
+['Mehr Spannung, gleicher Widerstand: Die Stromstärke wird …',['grösser','kleiner','gleich'],0],
+['Mehr Widerstand, gleiche Spannung: Die Lampe wird …',['heller','dunkler','gleich hell'],1],
+['Welches Rohr hat den grössten Widerstand?',['Dickes Rohr','Sehr dünnes Rohr','Kurzes Rohr'],1],
+['6 V und 3 Ω ergeben …',['18 A','2 A','0,5 A'],1],
+['12 V und 4 Ω ergeben …',['3 A','8 A','48 A'],0],
+['Du verdoppelst die Spannung (gleiches R). Die Stromstärke …',['halbiert sich','bleibt gleich','verdoppelt sich'],2],
+['Du verdoppelst den Widerstand (gleiche U). Die Stromstärke …',['halbiert sich','bleibt gleich','verdoppelt sich'],0],
+['Bei 2 A und 5 Ω beträgt die Spannung …',['0,4 V','10 V','7 V'],1],
+['Bei 20 V und 4 A beträgt der Widerstand …',['80 Ω','16 Ω','5 Ω'],2]]);
+// Bonus
+mc('det',[['Fall 1: Die Lampe leuchtet nur schwach. Was kannst du tun?',['Spannung erhöhen','Widerstand erhöhen','Die Lampe abdecken'],0],
+['Fall 2: Du willst eine Lampe dimmen, ohne die Batterie zu wechseln. Du …',['verkleinerst den Widerstand','vergrösserst den Widerstand','erhöhst die Spannung'],1],
+['Fall 3: Ein Draht hat fast keinen Widerstand und wird an eine Batterie angeschlossen. Der Strom ist …',['sehr klein','sehr gross (gefährlich!)','genau null'],1],
+['Fall 4: Bei 230 V fliesst durch ein Gerät 1 A. Wie gross ist sein Widerstand?',['230 Ω','23 Ω','0,004 Ω'],0]]);
+ui();
+</script>
+</body>
+</html>
